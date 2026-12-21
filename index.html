@@ -2,17 +2,13 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="referrer" content="no-referrer">
+    <meta name="robots" content="noindex, nofollow">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'none'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PARAGONS 2017-2023</title>
     <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
     <link href="https://fonts.googleapis.com/css?family=Poppins:400,700,900&display=swap" rel="stylesheet">
-    <!-- Firebase SDK -->
-    <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-auth-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-firestore-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-storage-compat.js"></script>
 </head>
 <body>
     <header>
@@ -23,15 +19,11 @@
                     <li><a href="#">Home</a></li>
                     <li><a href="#">About</a></li>
                     <li><a href="https://fredtso.github.io/paragons2023/gallery.html">Gallery</a></li>
-                    <li><a href="#" id="registerLink">Register</a></li>
-                    <li><a href="#" id="loginLink">Login</a></li>
-                    <li><a href="#" id="logoutLink" style="display:none;">Logout</a></li>
-                    <li id="userNav" style="display:none;"><span id="userName"></span></li>
                 </ul>
             </nav>
         </div>
         <h1>PARAGONS 2017-2023</h1>
-        <input type="text" id="searchInput" placeholder="Search by name..." onkeyup="searchCards()">
+        <input type="text" id="searchInput" aria-label="Search classmates by name" placeholder="Search by name...">
     </header>
 
     <div class="hero">
@@ -39,64 +31,15 @@
         <p>Connecting friends, sharing memories, and celebrating our journey together.</p>
     </div>
 
-    <!-- Login Form -->
-    <div id="loginForm" class="auth-form" style="display:none;">
-        <h2>Login</h2>
-        <input type="email" id="loginEmail" placeholder="Email">
-        <input type="password" id="loginPassword" placeholder="Password">
-        <button onclick="login()">Login</button>
-        <p id="loginStatus"></p>
-        <p>Don't have an account? <a href="#" id="showRegister">Register</a></p>
-    </div>
-
-    <!-- Register Form -->
-    <div id="registerForm" class="auth-form" style="display:none;">
-        <h2>Register</h2>
-        <input type="text" id="registerName" placeholder="Full Name">
-        <input type="email" id="registerEmail" placeholder="Email">
-        <input type="password" id="registerPassword" placeholder="Password">
-        <button onclick="register()">Register</button>
-        <p id="registerStatus"></p>
-        <p>Already have an account? <a href="#" id="showLogin">Login</a></p>
-    </div>
-
-    <!-- Profile Form -->
-    <div id="profileForm" class="profile-form" style="display:none;">
-        <h2>Update Your Profile</h2>
-        <input type="text" id="displayName" placeholder="Display Name">
-        <input type="text" id="hobbies" placeholder="Hobbies">
-        <input type="text" id="whatsapp" placeholder="WhatsApp Number">
-        <input type="text" id="instagram" placeholder="Instagram Link">
-        <input type="text" id="twitter" placeholder="Twitter Link">
-        <label for="profileImage">Profile Image:</label>
-        <input type="file" id="profileImage" accept="image/*">
-        <button onclick="saveProfile()">Save Profile</button>
-        <p id="profileStatus"></p>
-    </div>
-
-    <!-- Cards Container -->
-    <div class="container" id="cardContainer">
-        <div id="loadingCards" class="loading" style="display:none;"></div>
-        <!-- Cards will be dynamically loaded here -->
-    </div>
+    <p class="directory-note">Read-only directory. Sign-in and profile edits are not available on this site.</p>
+    <p id="directory-status" class="directory-note" role="status"></p>
+    <div class="container" id="cardContainer"></div>
 
     <footer>
         <p class="copyright">© 2023 PARAGONS. Created by PRAISEFRANK and TSOM.</p>
     </footer>
 
-    <script src="app.js"></script>
-    <script>
-let lastScroll = 0;
-const header = document.querySelector('header');
-window.addEventListener('scroll', () => {
-    const curr = window.scrollY;
-    if (curr > lastScroll && curr > 60) {
-        header.style.transform = 'translateY(-100%)';
-    } else {
-        header.style.transform = 'translateY(0)';
-    }
-    lastScroll = curr;
-});
-</script>
+    <script src="directory.js" defer></script>
+    
 </body>
 </html>
