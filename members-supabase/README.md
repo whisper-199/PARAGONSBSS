@@ -2,7 +2,11 @@
 
 This separate member app leaves the current read-only Vercel directory unchanged. It uses Supabase Auth for email and password, Postgres for member-owned profiles, and a private Storage bucket for photos. Profile cards are private by default and listed here only after the member opts in. The separate live directory has no link to this app yet.
 
-## Set up a private preview first
+## Hosted preview
+
+[Open the invite-only member preview](https://paragonsbss-members-preview.vercel.app/). A synthetic account verified browser sign-in plus hosted profile save, image upload, private reads and opt-in public reads. The test profile, image, and account were removed. Member invitations and password reset email delivery still need a dedicated SMTP sender before rollout. The public read-only directory is unchanged.
+
+## Reproduce in a separate environment
 
 1. Use a dedicated PARAGONSBSS project. Disable public signup in Supabase Auth and keep email verification on. Set a unique strong password policy and enable rate limits. Configure custom SMTP for real members. Do not use the Firebase project's credentials or copy passwords. Invite only approved members after preview sign-off.
 2. Apply the included migration to the dedicated project. Do not apply it to an existing app database. Check that no other storage policies grant broader access.
