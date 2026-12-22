@@ -72,9 +72,12 @@ const profiles = [
     "photoURL": "shelia.jpg"
   }
 ];
-const container = document.getElementById("cardContainer");
-const search = document.getElementById("searchInput");
-const status = document.getElementById("directory-status");
+const byId = id => document.getElementById(id);
+const container = byId("cardContainer");
+const search = byId("searchInput");
+const clearSearch = byId("clearSearch");
+const status = byId("directory-status");
+const gallery = byId("galleryGrid");
 
 function element(tag, className, text) {
   const node = document.createElement(tag);
@@ -82,30 +85,33 @@ function element(tag, className, text) {
   if (text !== undefined) node.textContent = text;
   return node;
 }
+function initials(name) {
+  return name.split(/\s+/).filter(Boolean).slice(0,2).map(part => part[0]).join("").toUpperCase();
+}
+function portrait(profile, descriptive = false) {
+  const image = element("img");
+  // The directory card already displays the name as a heading.
+  image.alt = descriptive ? profile.name : "";
+  image.loading = "lazy";
+  image.decoding = "async";
+  image.src = profile.photoURL;
+  return image;
+}
 
+const list = document.createDocumentFragment();
 const rows = profiles.map(profile => {
-  const card = element("article", "card");
-  card.tabIndex = 0;
-  card.setAttribute("aria-label", profile.name);
-  const inner = element("div", "inner-card");
-  const front = element("div", "front");
-  if (profile.photoURL) {
-    const image = element("img");
-    image.alt = profile.name;
-    image.loading = "lazy";
-    image.src = profile.photoURL;
-    front.append(image);
-  } else {
-    front.append(element("div", "avatar-fallback", profile.name.charAt(0)));
-  }
-  const back = element("div", "back");
-  back.append(element("h3", "", profile.name), element("p", "", "Hobbies: " + profile.hobbies));
-  inner.append(front, back);
-  card.append(inner);
-  card.addEventListener("click", () => card.classList.toggle("is-flipped"));
-  container.append(card);
+  const card = element("article", "class-card");
+  const imageWrap = element("div", "profile-image");
+  if (profile.photoURL) imageWrap.append(portrait(profile));
+  else imageWrap.append(element("span", "initials", initials(profile.name)));
+  const info = element("div", "profile-info");
+  info.append(element("h3", "", profile.name));
+  if (profile.hobbies && profile.hobbies !== "Coming soon") info.append(element("p", "", profile.hobbies));
+  card.append(imageWrap, info);
+  list.append(card);
   return {card, name: profile.name.toLocaleLowerCase()};
 });
+container.append(list);
 
 function updateSearch() {
   const value = search.value.trim().toLocaleLowerCase();
@@ -114,8 +120,63 @@ function updateSearch() {
     card.hidden = !name.includes(value);
     if (!card.hidden) count++;
   }
-  status.textContent = count ? count + (count === 1 ? " profile" : " profiles") : "No profiles match your search.";
+  clearSearch.hidden = !search.value;
+  status.textContent = count === 0 ? "No profiles match your search." : count + (count === 1 ? " profile" : " profiles");
 }
-
 search.addEventListener("input", updateSearch);
+clearSearch.addEventListener("click", () => {
+  search.value = "";
+  updateSearch();
+  search.focus();
+});
 updateSearch();
+
+const photos = profiles.filter(profile => profile.photoURL);
+const dialog = byId("photoDialog");
+const fullPhoto = byId("fullPhoto");
+const photoCount = byId("photoCount");
+let photoIndex = 0;
+let opener;
+function displayPhoto(index) {
+  photoIndex = (index + photos.length) % photos.length;
+  const photo = photos[photoIndex];
+  byId("photoTitle").textContent = photo.name;
+  fullPhoto.src = photo.photoURL;
+  fullPhoto.alt = photo.name;
+  photoCount.textContent = (photoIndex + 1) + " of " + photos.length;
+}
+const tiles = document.createDocumentFragment();
+photos.forEach((profile, index) => {
+  // An ordinary local image link is a fallback if this browser lacks modal dialogs.
+  const tile = element("a", "gallery-tile");
+  tile.href = profile.photoURL;
+  tile.setAttribute("aria-label", "View photo of " + profile.name);
+  tile.append(portrait(profile), element("span", "gallery-caption", profile.name));
+  tile.addEventListener("click", event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || typeof dialog.showModal !== "function") return;
+    event.preventDefault();
+    opener = tile;
+    displayPhoto(index);
+    dialog.showModal();
+    byId("closePhoto").focus();
+  });
+  tiles.append(tile);
+});
+gallery.append(tiles);
+
+byId("closePhoto").addEventListener("click", () => dialog.close());
+byId("prevPhoto").addEventListener("click", () => displayPhoto(photoIndex - 1));
+byId("nextPhoto").addEventListener("click", () => displayPhoto(photoIndex + 1));
+dialog.addEventListener("keydown", event => {
+  if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+    event.preventDefault();
+    displayPhoto(photoIndex + (event.key === "ArrowLeft" ? -1 : 1));
+  }
+});
+dialog.addEventListener("click", event => {
+  if (event.target !== dialog) return;
+  const rect = dialog.getBoundingClientRect();
+  if (event.clientX < rect.left || event.clientX > rect.right ||
+      event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
+});
+dialog.addEventListener("close", () => { opener?.focus(); });

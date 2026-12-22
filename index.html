@@ -1,45 +1,94 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="referrer" content="no-referrer">
-    <meta name="robots" content="noindex, nofollow">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'none'">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PARAGONS 2017-2023</title>
-    <link rel="stylesheet" href="style.css">
-    <link href="https://fonts.googleapis.com/css?family=Poppins:400,700,900&display=swap" rel="stylesheet">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+  <meta name="theme-color" content="#f8f5ee">
+  <title>PARAGONS 2017–2023 | Class directory</title>
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script src="directory.js" defer></script>
 </head>
-<body>
-    <header>
-        <div class="navbar">
-            <div class="logo">PARAGONS</div>
-            <nav>
-                <ul>
-                    <li><a href="#">Home</a></li>
-                    <li><a href="#">About</a></li>
-                    <li><a href="https://fredtso.github.io/paragons2023/gallery.html">Gallery</a></li>
-                </ul>
-            </nav>
-        </div>
-        <h1>PARAGONS 2017-2023</h1>
-        <input type="text" id="searchInput" aria-label="Search classmates by name" placeholder="Search by name...">
-    </header>
-
-    <div class="hero">
-        <h2>Welcome to the Paragons Family</h2>
-        <p>Connecting friends, sharing memories, and celebrating our journey together.</p>
+<body id="home">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="shell topbar">
+      <a class="brand" href="#home" aria-label="Paragons home"><span class="brand-mark" aria-hidden="true">P</span><span>Paragons <small>BSS · 2017–2023</small></span></a>
+      <nav class="nav" aria-label="Main navigation">
+        <a href="#directory">Directory</a>
+        <a href="#gallery">Gallery</a>
+        <a href="#about">About</a>
+      </nav>
+      <a class="button button-small header-action" href="https://paragonsbss-members-preview.vercel.app/">Member portal <span aria-hidden="true">↗</span></a>
     </div>
+  </header>
 
-    <p class="directory-note">Read-only directory. Sign-in and profile edits are not available on this site.</p>
-    <p id="directory-status" class="directory-note" role="status"></p>
-    <div class="container" id="cardContainer"></div>
+  <main id="main" class="shell">
+    <section class="hero" aria-labelledby="intro-title">
+      <div class="hero-content">
+        <p class="eyebrow hero-kicker"><span class="dot"></span> THE CLASS DIRECTORY</p>
+        <h1 id="intro-title">Once a Paragon,<br>always a <em>Paragon.</em></h1>
+        <p class="hero-summary">A place to find familiar faces and reconnect with the Paragons of 2017–2023.</p>
+        <div class="actions">
+          <a class="button button-light" href="#directory">Find a classmate <span aria-hidden="true">↓</span></a>
+          <a class="button button-outline" href="#gallery">View gallery</a>
+        </div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <p class="art-label">PARAGONS BSS <span>01</span></p>
+        <span class="orb orb-1"></span><span class="orb orb-2"></span><span class="orb orb-3"></span>
+        <span class="art-star">✦</span>
+        <div class="art-letter">P</div>
+        <p class="art-caption">THE CLASS BOOK <span>2017–23</span></p>
+      </div>
+    </section>
 
-    <footer>
-        <p class="copyright">© 2023 PARAGONS. Created by PRAISEFRANK and TSOM.</p>
-    </footer>
+    <section id="directory" class="section" aria-labelledby="directory-title">
+      <div class="section-head">
+        <div><p class="eyebrow"><span class="section-num">01</span> PEOPLE</p><h2 id="directory-title">The directory</h2><p class="section-summary">Browse the original read-only class cards, or search for someone by name.</p></div>
+        <div class="search-wrap">
+          <label class="search-label" for="searchInput">Search classmates</label>
+          <div class="search-box">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.5" stroke="currentColor" stroke-width="2"/><path d="m16 16 4.1 4.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <input type="search" id="searchInput" placeholder="Search by name" autocomplete="off">
+            <button type="button" id="clearSearch" class="clear" hidden>Clear</button>
+          </div>
+        </div>
+      </div>
+      <p id="directory-status" class="result-count" role="status" aria-live="polite"></p>
+      <div id="cardContainer" class="directory-grid"></div>
+      <noscript><p>Enable JavaScript to browse and search classmates.</p></noscript>
+    </section>
 
-    <script src="directory.js" defer></script>
-    
+    <section id="gallery" class="section" aria-labelledby="gallery-title">
+      <div class="section-head"><div><p class="eyebrow"><span class="section-num">02</span> PORTRAITS</p><h2 id="gallery-title">Class gallery</h2><p class="section-summary">Portraits from the existing directory. Tap a picture to view it full size.</p></div></div>
+      <div id="galleryGrid" class="gallery-grid"></div>
+      <noscript><p>Enable JavaScript to open the portrait gallery.</p></noscript>
+    </section>
+
+    <section id="about" class="about section" aria-labelledby="about-title">
+      <div><p class="eyebrow"><span class="section-num">03</span> THE CLASS BOOK</p><h2 id="about-title">About Paragons</h2><p>These cards are a read-only snapshot of the class directory. To create and manage your own profile, use the separate member portal.</p></div>
+      <a class="button" href="https://paragonsbss-members-preview.vercel.app/">Go to member portal <span aria-hidden="true">↗</span></a>
+    </section>
+  </main>
+
+  <dialog id="photoDialog" aria-labelledby="photoTitle">
+    <div class="lightbox-top">
+      <div><p class="eyebrow lightbox-label">CLASS GALLERY</p><h2 id="photoTitle"></h2></div>
+      <button type="button" id="closePhoto" class="lightbox-close" aria-label="Close photo"><span aria-hidden="true">×</span></button>
+    </div>
+    <figure><img id="fullPhoto" alt=""><figcaption id="photoCount" aria-live="polite"></figcaption></figure>
+    <div class="lightbox-controls">
+      <button type="button" id="prevPhoto" class="button button-small"><span aria-hidden="true">←</span> Previous</button>
+      <button type="button" id="nextPhoto" class="button button-small">Next <span aria-hidden="true">→</span></button>
+    </div>
+  </dialog>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner"><p><strong>PARAGONS 2017–2023</strong><br><small>Created by PRAISEFRANK and TSOM.</small></p><a href="#home">Back to top <span aria-hidden="true">↑</span></a></div>
+  </footer>
 </body>
 </html>
