@@ -10,6 +10,7 @@ test('owner-only writes and private-by-default profile and photo reads',async()=
  create schema auth;
  create table auth.users (id uuid primary key);
  create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
+ create function auth.jwt() returns jsonb language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claims',true),''),'{}')::jsonb $$;
  grant usage on schema auth to anon,authenticated;
  create schema storage;
  create table storage.buckets (id text primary key,name text,public boolean,file_size_limit int,allowed_mime_types text[]);
@@ -20,8 +21,9 @@ test('owner-only writes and private-by-default profile and photo reads',async()=
  grant insert,update,delete on storage.objects to authenticated;
  `);
    await db.exec(await readFile(new URL('./supabase/migrations/202612210001_member_profiles.sql',import.meta.url),'utf8'));
+   await db.exec(await readFile(new URL('./supabase/migrations/202612220001_review_publication.sql',import.meta.url),'utf8'));
    const a='00000000-0000-0000-0000-000000000001', b='00000000-0000-0000-0000-000000000002';
-   const who=async(role,id='')=>db.exec(`reset role; set request.jwt.claim.sub='${id}'; set role ${role};`);
+   const who=async(role,id='',approved=false)=>db.exec(`reset role; set request.jwt.claim.sub='${id}'; set request.jwt.claims='${JSON.stringify({app_metadata:{can_publish:approved},user_metadata:{can_publish:true}})}'; set role ${role};`);
    const count=async(table)=>(await db.query(`select count(*)::int as n from ${table}`)).rows[0].n;
    await db.query('insert into auth.users values ($1),($2)',[a,b]);
    await who('authenticated',a);
@@ -34,6 +36,10 @@ test('owner-only writes and private-by-default profile and photo reads',async()=
    assert.equal((await db.query("update public.member_profiles set hobbies='Example' where user_id=$1 returning user_id",[a])).rows.length,0);
    await assert.rejects(db.query("insert into storage.objects values ('profile-photos',$1)",[a+'/avatar']));
    await who('authenticated',a);
+   await assert.rejects(db.query('update public.member_profiles set published=true where user_id=$1',[a]));
+   await who('authenticated',b);
+   await assert.rejects(db.query("insert into public.member_profiles(user_id,display_name,published) values ($1,'Example',true)",[b]));
+   await who('authenticated',a,true);
    await db.query('update public.member_profiles set published=true where user_id=$1',[a]);
    await who('anon');
    assert.equal(await count('public.member_profiles'),1);

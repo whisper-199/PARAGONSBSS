@@ -2,14 +2,22 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>PARAGONSBSS member profiles</title><link rel="stylesheet" href="member.css"><script type="module" src="/member.js"></script></head>
 <body><main><a href="https://paragonsbss.vercel.app/">Back to PARAGONSBSS</a><h1>Member profiles</h1>
 <p id="status" role="status" aria-live="polite">Loading member settings…</p>
-<form id="login" hidden><h2>Member sign-in</h2><p>Accounts are invitation-only.</p>
+<form id="login" hidden><h2>Member sign-in</h2>
 <label>Email <input name="email" type="email" autocomplete="username" required></label>
-<label>Password <input name="password" type="password" autocomplete="current-password" required></label><button>Sign in</button> <button id="reset-password" type="button">Email a reset link</button></form>
+<label>Password <input name="password" type="password" autocomplete="current-password" required></label><button>Sign in</button> <button id="reset-password" type="button">Email a reset code</button></form>
+<form id="signup" hidden><h2>Create an account</h2><p>Anyone can sign up. Verify your email to get started. Your profile stays private unless the directory owner approves public posting and you choose to publish it.</p>
+<label>Email <input name="email" type="email" autocomplete="email" required></label>
+<label>Password (at least 12 characters) <input name="password" type="password" autocomplete="new-password" minlength="12" required></label>
+<button>Create account</button> <button type="button" id="open-signup-code">Enter a signup code</button></form>
+<form id="verify-code" hidden><h2 id="code-title">Verify your email</h2><p id="code-help">Enter the code from your email. Check Spam if it does not arrive.</p>
+<label>Email <input name="email" type="email" autocomplete="email" required></label>
+<label>Email code <input name="token" type="text" inputmode="numeric" autocomplete="one-time-code" minlength="6" maxlength="8" pattern="[0-9]{6,8}" required></label>
+<button>Verify code</button> <button type="button" id="resend-code">Send a new code</button></form>
 <form id="edit" hidden><h2>Your profile</h2>
 <label>Display name <input name="displayName" maxlength="80" required></label>
 <label>Hobbies <textarea name="hobbies" maxlength="300"></textarea></label>
 <label>Replace photo (JPEG, PNG, or WebP, up to 1 MB) <input name="photo" type="file" accept="image/jpeg,image/png,image/webp"></label>
-<label><input name="publish" type="checkbox"> Show my display name, hobbies and photo publicly.</label>
+<p id="private-notice">New profiles are private. Public posting requires approval.</p><label id="publish-option" hidden><input name="publish" type="checkbox"> Show my display name, hobbies and photo publicly.</label>
 <button>Save profile</button><button id="out" type="button">Sign out</button></form>
 <form id="password" hidden><h2>Set or update your password</h2><label>New password <input type="password" name="next" autocomplete="new-password" minlength="12" required></label><button>Update password</button></form>
 <section><h2>Public member profiles</h2><div id="cards"></div></section></main></body></html>
