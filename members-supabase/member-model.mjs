@@ -14,3 +14,22 @@ export function getConfig(env) {
   return {url,key};
 }
 
+
+function cleanHandle(raw, expression, message) {
+  const handle = String(raw ?? '').trim().replace(/^@/, '');
+  if (!handle) return null;
+  if (!expression.test(handle)) throw Error(message);
+  return handle;
+}
+
+export function cleanSocialDetails(values) {
+  const x_handle = cleanHandle(values.x_handle, /^[A-Za-z0-9_]{1,15}$/, 'Enter an X / Twitter handle, not a link (up to 15 letters, numbers or underscores).');
+  const instagram_handle = cleanHandle(values.instagram_handle, /^[A-Za-z0-9_.]{1,30}$/, 'Enter an Instagram handle, not a link (up to 30 letters, numbers, periods or underscores).');
+  const whatsapp_number = String(values.whatsapp_number ?? '').trim().replace(/[\s().-]/g, '') || null;
+  if (whatsapp_number && !/^\+[1-9][0-9]{6,14}$/.test(whatsapp_number)) throw Error('Enter a WhatsApp number beginning with + and the country code, or leave it blank.');
+  return {x_handle, instagram_handle, whatsapp_number};
+}
+
+export function signupSocialDraft(draft, user, type) {
+  return type==='email' && draft?.email && user?.email && draft.email.toLowerCase()===user.email.toLowerCase() ? draft.details : null;
+}

@@ -23,3 +23,11 @@ SMTP settings take effect server-side when saved in Supabase; a frontend rebuild
 4. Turn public signup on, then test signup, confirmation, sign-in, password reset, profile edit and photo upload with synthetic accounts. Ensure unapproved accounts cannot publish. Confirm anonymous and cross-account isolation against the hosted service, and that unpublishing removes the card. Only then add a link from the live directory. Do not import existing members, images or personal data without their approval.
 
 `npm ci`, `npm test`, and `npm run build` verify the local build. The database test models the Supabase request roles in local Postgres; it is not a hosted end-to-end test. Existing signed photo URLs expire after 60 seconds; previously downloaded copies cannot be recalled.
+
+## Member hub: responsive layout and private social details
+
+Members can enter optional X / Twitter, Instagram and WhatsApp details while signing up. The same-page signup form holds those values only in memory, prefills the owner's Social details form after email verification and never sends them with the signup request. To keep them, the new member must use **Save social details**. Members can also enter, edit or clear the same fields after signing in from any device. Phone numbers use international format, such as `+256700123456`.
+
+Apply `supabase/migrations/202612220002_private_member_contacts.sql` before deploying this frontend. Social details are in a separate RLS-protected table: anonymous requests have no grant, other members are denied by policy, and the public card query never selects those fields. An explicitly published member's social details stay private. Tests cover cross-owner reads, inserts, updates, upserts and deletes; direct invalid data; private details on published cards; and matching a signup draft only to the correct confirmed account.
+
+The public Directory and Gallery links point to the separate, read-only PARAGONSBSS site. No social values or login credentials belong in GitHub or Vercel build settings.

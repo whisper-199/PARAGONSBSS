@@ -1,23 +1,117 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>PARAGONSBSS member profiles</title><link rel="stylesheet" href="member.css"><script type="module" src="/member.js"></script></head>
-<body><main><a href="https://paragonsbss.vercel.app/">Back to PARAGONSBSS</a><h1>Member profiles</h1>
-<p id="status" role="status" aria-live="polite">Loading member settings…</p>
-<form id="login" hidden><h2>Member sign-in</h2>
-<label>Email <input name="email" type="email" autocomplete="username" required></label>
-<label>Password <input name="password" type="password" autocomplete="current-password" required></label><button>Sign in</button> <button id="reset-password" type="button">Email a reset code</button></form>
-<form id="signup" hidden><h2>Create an account</h2><p>Anyone can sign up. Verify your email to get started. Your profile stays private unless the directory owner approves public posting and you choose to publish it.</p>
-<label>Email <input name="email" type="email" autocomplete="email" required></label>
-<label>Password (at least 12 characters) <input name="password" type="password" autocomplete="new-password" minlength="12" required></label>
-<button>Create account</button> <button type="button" id="open-signup-code">Enter a signup code</button></form>
-<form id="verify-code" hidden><h2 id="code-title">Verify your email</h2><p id="code-help">Enter the code from your email. Check Spam if it does not arrive.</p>
-<label>Email <input name="email" type="email" autocomplete="email" required></label>
-<label>Email code <input name="token" type="text" inputmode="numeric" autocomplete="one-time-code" minlength="6" maxlength="8" pattern="[0-9]{6,8}" required></label>
-<button>Verify code</button> <button type="button" id="resend-code">Send a new code</button></form>
-<form id="edit" hidden><h2>Your profile</h2>
-<label>Display name <input name="displayName" maxlength="80" required></label>
-<label>Hobbies <textarea name="hobbies" maxlength="300"></textarea></label>
-<label>Replace photo (JPEG, PNG, or WebP, up to 1 MB) <input name="photo" type="file" accept="image/jpeg,image/png,image/webp"></label>
-<p id="private-notice">New profiles are private. Public posting requires approval.</p><label id="publish-option" hidden><input name="publish" type="checkbox"> Show my display name, hobbies and photo publicly.</label>
-<button>Save profile</button><button id="out" type="button">Sign out</button></form>
-<form id="password" hidden><h2>Set or update your password</h2><label>New password <input type="password" name="next" autocomplete="new-password" minlength="12" required></label><button>Update password</button></form>
-<section><h2>Public member profiles</h2><div id="cards"></div></section></main></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#101d2e">
+  <title>Member hub | PARAGONSBSS</title>
+  <link rel="stylesheet" href="member.css">
+  <script type="module" src="/member.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="shell masthead-inner">
+      <a class="brand" href="https://paragonsbss.vercel.app/" aria-label="PARAGONSBSS home">
+        <span class="monogram" aria-hidden="true">P</span>
+        <span><strong>PARAGONSBSS</strong><small>Class of 2017–2023</small></span>
+      </a>
+      <nav aria-label="Main"><a href="https://paragonsbss.vercel.app/">Directory</a><a href="https://paragonsbss.vercel.app/#gallery">Gallery</a><a class="selected" href="/" aria-current="page">Members</a></nav>
+    </div>
+  </header>
+  <main id="main" class="shell">
+    <section class="hero" aria-labelledby="hub-title">
+      <div class="hero-copy">
+        <p class="kicker"><span aria-hidden="true"></span> THE MEMBER HUB</p>
+        <h1 id="hub-title">Stay connected<span>.</span></h1>
+        <p>Make a profile, keep your contact details in one place, and choose what you share.</p>
+        <div id="guest-actions" class="actions" hidden><a class="button" href="#signup">Create an account</a><a class="button ghost" href="#login">Sign in</a></div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <span class="art-ring ring-one"></span><span class="art-ring ring-two"></span><span class="art-ring ring-three"></span>
+        <span class="art-star star-one">✦</span><span class="art-star star-two">✦</span><span class="art-star star-three">✦</span>
+        <span class="art-letter">P</span><small>SEVEN YEARS · ONE CLASS</small>
+      </div>
+    </section>
+
+    <p id="status" class="status" role="status" aria-live="polite">Loading member settings…</p>
+
+    <section id="account" aria-label="Member account">
+      <form id="verify-code" class="panel verification" hidden>
+        <p class="eyebrow">EMAIL VERIFICATION</p><h2 id="code-title">Verify your email</h2>
+        <p>Enter the one-time code from your email. If it hasn’t arrived, look in Spam.</p>
+        <div class="fields split">
+          <label>Email<input name="email" type="email" autocomplete="email" required></label>
+          <label>Email code<input name="token" type="text" inputmode="numeric" autocomplete="one-time-code" minlength="6" maxlength="8" pattern="[0-9]{6,8}" required></label>
+        </div>
+        <div class="actions"><button>Verify code</button><button type="button" id="resend-code" class="secondary">Send a new code</button></div>
+      </form>
+      <div id="guest-forms" class="account-grid" hidden>
+        <form id="signup" class="panel" hidden>
+          <p class="eyebrow">NEW HERE?</p><h2>Create an account</h2><p>No invite needed. Start with your email and verify it with a code.</p>
+          <div class="fields">
+            <label>Email<input name="email" type="email" autocomplete="username" required></label>
+            <label>Password <small>At least 12 characters</small><input name="password" type="password" autocomplete="new-password" minlength="12" required></label>
+          </div>
+          <details class="contact-details">
+            <summary>Add social details <span>Optional</span></summary>
+            <p>Only you can see these. They won’t be saved until you verify your email and choose to save them.</p>
+            <div class="fields">
+              <label>X / Twitter handle<input name="x_handle" type="text" maxlength="16" placeholder="@yourname" autocapitalize="none" spellcheck="false"></label>
+              <label>Instagram handle<input name="instagram_handle" type="text" maxlength="31" placeholder="@yourname" autocapitalize="none" spellcheck="false"></label>
+              <label>WhatsApp <small>Include the country code</small><input name="whatsapp_number" type="tel" inputmode="tel" maxlength="28" placeholder="+256…" autocomplete="tel"></label>
+            </div>
+          </details>
+          <div class="actions"><button>Create account</button><button type="button" id="open-signup-code" class="secondary">Enter a signup code</button></div>
+        </form>
+        <form id="login" class="panel" hidden>
+          <p class="eyebrow">WELCOME BACK</p><h2>Member sign-in</h2><p>Sign in to manage your profile and private contact details.</p>
+          <div class="fields">
+            <label>Email<input name="email" type="email" autocomplete="username" required></label>
+            <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+          </div>
+          <div class="actions"><button>Sign in</button><button id="reset-password" type="button" class="secondary">Email a reset code</button></div>
+          <p class="quiet-note">For a password reset, enter your email then tap <strong>Email a reset code</strong>.</p>
+        </form>
+      </div>
+      <div id="member-forms" class="account-grid" hidden>
+        <form id="edit" class="panel" hidden>
+          <p class="eyebrow">YOUR MEMBER PAGE</p><h2>Your profile</h2><p>Choose a display name and tell your class a little about yourself.</p>
+          <div class="fields">
+            <label>Display name<input name="displayName" maxlength="80" required></label>
+            <label>Hobbies<textarea name="hobbies" maxlength="300" rows="3"></textarea></label>
+            <label>Replace photo <small>JPEG, PNG or WebP, up to 1 MB</small><input name="photo" type="file" accept="image/jpeg,image/png,image/webp"></label>
+          </div>
+          <p id="private-notice" class="quiet-note">New profiles are private. Public posting requires approval.</p>
+          <label id="publish-option" class="check" hidden><input name="publish" type="checkbox"> Show my display name, hobbies and photo publicly.</label>
+          <div class="actions"><button>Save profile</button><button id="out" type="button" class="secondary">Sign out</button></div>
+        </form>
+        <form id="contacts" class="panel" hidden>
+          <p class="eyebrow">ONLY YOU CAN SEE THIS</p><h2>Social details</h2><p>All fields are optional. These details never appear on public profile cards.</p>
+          <div class="fields">
+            <label>X / Twitter handle<input name="x_handle" type="text" maxlength="16" placeholder="@yourname" autocapitalize="none" spellcheck="false"></label>
+            <label>Instagram handle<input name="instagram_handle" type="text" maxlength="31" placeholder="@yourname" autocapitalize="none" spellcheck="false"></label>
+            <label>WhatsApp <small>Include the country code</small><input name="whatsapp_number" type="tel" inputmode="tel" maxlength="28" placeholder="+256…" autocomplete="tel"></label>
+          </div>
+          <div class="actions"><button>Save social details</button></div>
+          <p class="quiet-note">To remove a detail, clear the field and save.</p>
+        </form>
+        <form id="password" class="panel" hidden>
+          <p class="eyebrow">ACCOUNT SECURITY</p><h2>Set or update your password</h2>
+          <label>New password <small>At least 12 characters</small><input type="password" name="next" autocomplete="new-password" minlength="12" required></label>
+          <div class="actions"><button>Update password</button></div>
+        </form>
+      </div>
+    </section>
+
+    <section class="directory" aria-labelledby="directory-title">
+      <p class="eyebrow">IN THE COMMUNITY</p><h2 id="directory-title">Public member profiles</h2>
+      <p>Only approved profiles that members choose to share appear here.</p>
+      <div id="cards" class="cards"></div>
+    </section>
+  </main>
+  <footer class="footer"><div class="shell footer-inner"><strong>PARAGONSBSS</strong><a href="https://paragonsbss.vercel.app/">Back to the directory <span aria-hidden="true">↗</span></a></div></footer>
+</body>
+</html>
