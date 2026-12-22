@@ -4,7 +4,16 @@ This separate member app leaves the current read-only Vercel directory unchanged
 
 ## Hosted preview
 
-[Open the invite-only member preview](https://paragonsbss-members-preview.vercel.app/). A synthetic account verified browser sign-in plus hosted profile save, image upload, private reads and opt-in public reads. The test profile, image, and account were removed. Member invitations and password reset email delivery still need a dedicated SMTP sender before rollout. The public read-only directory is unchanged.
+[Open the invite-only member preview](https://paragonsbss-members-preview.vercel.app/). A synthetic account verified browser sign-in plus hosted profile save, image upload, private reads and opt-in public reads. The test profile, image, and account were removed. The public read-only directory is unchanged.
+
+## Authentication email · preview status
+
+- Public signup is off; member accounts remain invite-only. Keep the Supabase Site URL set to `https://paragonsbss-members-preview.vercel.app/` and allow only the exact redirects the app uses.
+- Custom SMTP is enabled on the dedicated Supabase preview project. Provider: Brevo; relay: `smtp-relay.brevo.com`; port: `587` (STARTTLS); sender display name: `PARAGONSBSS`. Configure the verified sender address, SMTP login and dedicated SMTP key in the Supabase dashboard only. Do not put these in GitHub, frontend variables or Vercel build settings.
+- Owner-only delivery test (2026-12-22): the invite reached Gmail Spam and the reset reached Inbox. Brevo rewrote both action links. This verifies delivery, not link completion or production readiness. The temporary account was deleted. No classmates were invited.
+- Before inviting members, use a verified sender domain and disable click tracking or use a relay with unmodified links. Verify both messages reach Inbox and the links lead to the preview and support password setup and recovery end to end.
+
+SMTP settings take effect server-side when saved in Supabase; a frontend rebuild is not needed for these changes.
 
 ## Reproduce in a separate environment
 
