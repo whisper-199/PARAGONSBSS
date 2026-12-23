@@ -96,8 +96,8 @@
           <p id="profile-visibility" class="quiet-note">No profile saved yet.</p>
           <p id="profile-sharing" class="quiet-note">Save &amp; publish puts your name, photo, hobbies, and the public links you enter on a card anyone can see. Save privately hides your card and clears its public links.</p>
           <div class="actions">
-            <button type="submit" name="saveMode" value="public" aria-describedby="profile-sharing">Save &amp; publish</button>
-            <button type="submit" name="saveMode" value="private" class="secondary">Save privately</button>
+            <button type="button" id="save-public" aria-describedby="profile-sharing">Save &amp; publish</button>
+            <button type="button" id="save-private" class="secondary">Save privately</button>
             <button id="hide-card" type="button" class="secondary" hidden>Hide public card</button>
             <button id="out" type="button" class="secondary">Sign out</button>
           </div>
@@ -122,7 +122,7 @@
 
     <section class="directory" aria-labelledby="directory-title">
       <p class="eyebrow">IN THE COMMUNITY</p><h2 id="directory-title">Public member profiles</h2>
-      <p>Members choose what to share. Tap a card’s details button to see hobbies and any contact links they’ve shared.</p>
+      <p>Members publish their own cards. Email verification doesn’t confirm class membership. Tap Show details to see hobbies and any shared contact links.</p>
       <div id="cards" class="cards"></div>
     </section>
   </main>

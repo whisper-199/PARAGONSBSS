@@ -144,11 +144,14 @@ else {
     run(async()=>{const next=passwordForm.elements.next; const password=next.value; next.value='';
       verify(await supabase.auth.updateUser({password})); say('Password updated.');});
   });
-  edit.addEventListener('submit',event=>{
-    event.preventDefault();
+  // Enter/Done in a text field must not publish or hide the profile.
+  edit.addEventListener('submit',event=>event.preventDefault());
+  byId('save-public').addEventListener('click',()=>saveProfile(true));
+  byId('save-private').addEventListener('click',()=>saveProfile(false));
+  function saveProfile(publish) {
+    if (!edit.reportValidity()) return;
     run(async()=>{
       const f=edit.elements, photo=f.photo.files[0]; checkPhoto(photo);
-      const publish = event.submitter?.value === 'public';
       const profile = {...cleanProfile(user,f.displayName.value,f.hobbies.value,publish,hasAvatar), ...(publish ? publicContactValues(edit) : Object.fromEntries(publicSocialFields.map(k=>[k,null]))), public_consent:publish};
       say('Saving…');
       if(photo?.size){
@@ -166,7 +169,7 @@ else {
       say(profile.published?'Profile saved and visible publicly.':'Profile saved privately.');
       try { await list(); } catch { say('Profile saved, but the public list could not refresh.'); }
     });
-  });
+  }
   byId('hide-card').addEventListener('click',()=>run(async()=>{
     if(!user?.id) return;
     verify(await db().update(privateCard).eq('user_id',user.id));
