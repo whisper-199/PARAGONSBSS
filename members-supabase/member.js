@@ -1,11 +1,23 @@
 import { createClient } from '@supabase/supabase-js';
 import { cleanProfile, checkPhoto, getConfig, cleanSocialDetails, signupSocialDraft } from './member-model.mjs';
+import { createMemberCard } from './member-card.mjs';
+import './member-card.css';
 const byId = id => document.getElementById(id);
 const login = byId('login'), edit = byId('edit'), status = byId('status'), cards = byId('cards');
 const passwordForm = byId('password'), signup = byId('signup'), code = byId('verify-code');
 const contacts = byId('contacts'), guestForms = byId('guest-forms'), memberForms = byId('member-forms');
 const socialFields = ['x_handle','instagram_handle','whatsapp_number'];
 const contactValues = form => cleanSocialDetails(Object.fromEntries(socialFields.map(name => [name, form.elements[name].value])));
+const publicSocialFields = socialFields.map(name => 'public_' + name);
+const privateCard = {published:false,public_consent:false,...Object.fromEntries(publicSocialFields.map(key=>[key,null]))};
+function publicContactValues(form) {
+  const details = cleanSocialDetails(Object.fromEntries(socialFields.map(name => [name, form.elements['public_'+name].value])));
+  return Object.fromEntries(Object.entries(details).map(([name,value])=>['public_'+name,value]));
+}
+function setVisibility(profile) {
+  byId('hide-card').hidden = !profile?.published;
+  byId('profile-visibility').textContent = profile ? (profile.published ? 'Your card is public.' : 'Your card is private.') : 'No profile saved yet.';
+}
 let codeType = 'email';
 const cfg = getConfig(import.meta.env);
 function say(message) { status.textContent = message; }
@@ -25,17 +37,14 @@ else {
     try { await operation(); } catch(error) { say(error.message); } finally { busy=false; }
   }
   async function list() {
-    const rows=verify(await db().select('user_id,display_name,hobbies,has_avatar').eq('published',true).order('display_name').limit(100));
+    const rows=verify(await db().select('user_id,display_name,hobbies,has_avatar,'+publicSocialFields.join(',')).eq('published',true).order('display_name').limit(100));
     cards.replaceChildren();
     if (!rows.length) { const empty=document.createElement('p'); empty.className='empty'; empty.textContent='No members have published a profile yet.'; cards.append(empty); return; }
-    for (const row of rows) {
-      const card=document.createElement('article'), title=document.createElement('h3'), line=document.createElement('p');
-      card.className='profile-card'; title.textContent=row.display_name; line.textContent=row.hobbies; card.append(title,line); cards.append(card);
-      if (row.has_avatar) {
-        const signed=await photos.createSignedUrl(row.user_id+'/avatar',60);
-        if(signed.data?.signedUrl) { const image=document.createElement('img'); image.alt=''; image.src=signed.data.signedUrl; image.width=72; image.height=72; image.loading='lazy'; image.decoding='async'; card.prepend(image); }
-      }
-    }
+    const results = await Promise.all(rows.map(async row => {
+      const signed = row.has_avatar ? await photos.createSignedUrl(row.user_id+'/avatar',60).catch(()=>null) : null;
+      return createMemberCard(row,signed?.data?.signedUrl);
+    }));
+    cards.replaceChildren(...results);
   }
   async function memberView(contactDraft=null) {
     edit.reset(); passwordForm.reset(); contacts.reset(); hasAvatar=false;
@@ -43,13 +52,15 @@ else {
     guestForms.hidden=!!user; memberForms.hidden=!user; byId('guest-actions').hidden=!!user;
     login.hidden=!!user; signup.hidden=!!user;
     if (user) { code.reset(); code.hidden=true; }
-    const canPublish=user?.app_metadata?.can_publish===true;
-    byId('publish-option').hidden=!canPublish; byId('private-notice').hidden=canPublish;
     if (!user) return;
-    const row=verify(await db().select('display_name,hobbies,has_avatar,published').eq('user_id',user.id).maybeSingle());
+    const row=verify(await db().select('display_name,hobbies,has_avatar,published,'+publicSocialFields.join(',')).eq('user_id',user.id).maybeSingle());
+    setVisibility(row);
+    edit.querySelector('details').open=false;
     if (row) {
       edit.elements.displayName.value=row.display_name; edit.elements.hobbies.value=row.hobbies;
-      edit.elements.publish.checked=row.published; hasAvatar=row.has_avatar;
+      for (const key of publicSocialFields) edit.elements[key].value=row[key]??'';
+      edit.querySelector('details').open=publicSocialFields.some(key=>!!row[key]);
+      hasAvatar=row.has_avatar;
     }
     edit.hidden=false; passwordForm.hidden=false;
     const contactResult=await contactDb().select('x_handle,instagram_handle,whatsapp_number').eq('user_id',user.id).maybeSingle();
@@ -137,19 +148,34 @@ else {
     event.preventDefault();
     run(async()=>{
       const f=edit.elements, photo=f.photo.files[0]; checkPhoto(photo);
-      const profile=cleanProfile(user,f.displayName.value,f.hobbies.value,user.app_metadata?.can_publish===true && f.publish.checked,hasAvatar);
+      const publish = event.submitter?.value === 'public';
+      const profile = {...cleanProfile(user,f.displayName.value,f.hobbies.value,publish,hasAvatar), ...(publish ? publicContactValues(edit) : Object.fromEntries(publicSocialFields.map(k=>[k,null]))), public_consent:publish};
       say('Saving…');
       if(photo?.size){
-        if (!profile.published) verify(await db().update({published:false}).eq('user_id',user.id));
+        if (!profile.published) {
+          verify(await db().update(privateCard).eq('user_id',user.id));
+          setVisibility(privateCard);
+          try { await list(); } catch { /* The visibility change is already saved. */ }
+        }
         verify(await photos.upload(user.id+'/avatar',photo,{upsert:true,contentType:photo.type,cacheControl:'60'}));
         profile.has_avatar=true;
       }
       verify(await db().upsert(profile,{onConflict:'user_id'}));
-      hasAvatar=profile.has_avatar; f.photo.value='';
+      hasAvatar=profile.has_avatar; f.photo.value=''; setVisibility(profile);
+      for (const key of publicSocialFields) f[key].value=profile[key]??'';
       say(profile.published?'Profile saved and visible publicly.':'Profile saved privately.');
       try { await list(); } catch { say('Profile saved, but the public list could not refresh.'); }
     });
   });
+  byId('hide-card').addEventListener('click',()=>run(async()=>{
+    if(!user?.id) return;
+    verify(await db().update(privateCard).eq('user_id',user.id));
+    setVisibility(privateCard);
+    for (const key of publicSocialFields) edit.elements[key].value='';
+    edit.querySelector('details').open=false;
+    say('Card hidden. Public contact links cleared.');
+    try { await list(); } catch { say('Card hidden, but the list could not refresh.'); }
+  }));
   contacts.addEventListener('submit',event=>{
     event.preventDefault();
     run(async()=>{
