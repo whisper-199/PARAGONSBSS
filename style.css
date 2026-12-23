@@ -63,7 +63,22 @@ p,h1,h2,h3,figure{margin:0}
 .clear{border:0;min-height:2.75rem;color:#1c3ead;background:transparent;font-size:.79rem;font-weight:750;padding-inline:.3rem}
 .result-count{font-size:.8rem;font-weight:700;color:var(--muted);margin-top:.95rem;margin-bottom:.5rem}
 .directory-grid,.gallery-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.64rem}
-.class-card{border:1px solid var(--line);border-radius:.92rem;overflow:hidden;background:var(--card);min-width:0}
+.class-card{border:1px solid var(--line);border-radius:.92rem;overflow:hidden;background:var(--card);min-width:0;display:grid;grid-template-rows:1fr auto;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:#244cd11a}
+.card-faces{display:grid;grid-row:1}
+.card-front,.card-back{grid-area:1/1;min-width:0}
+.card-front[aria-hidden="true"],.card-back[aria-hidden="true"]{visibility:hidden;pointer-events:none}
+.card-back{background:#edf0fd;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:clamp(.7rem,2vw,1.2rem);border-bottom:1px solid #d8def7}
+.class-card.is-flipped .card-back,.class-card.has-flipped:not(.is-flipped) .card-front{animation:card-reveal .21s cubic-bezier(.2,.75,.25,1) both}
+@keyframes card-reveal{from{opacity:.52;transform:perspective(30rem) rotateY(-19deg)}to{opacity:1;transform:perspective(30rem) rotateY(0)}}
+.card-back h3{font-size:clamp(.95rem,2vw,1.35rem);line-height:1.13;margin-top:.4rem;overflow-wrap:anywhere}
+.card-back-label,.profile-hobbies-label{font-size:.65rem;font-weight:800;letter-spacing:.075em;line-height:1.28;color:#23419f}
+.profile-hobbies-label{margin-top:.66rem}
+.profile-hobbies{font-size:.84rem;line-height:1.45;margin-top:.24rem;overflow-wrap:anywhere;color:var(--ink)}
+.card-portal{font-size:.8rem;line-height:1.25;color:#19399d;font-weight:750;min-height:2.75rem;display:inline-flex;align-items:center;padding-block:.24rem;margin-top:.22rem}
+.card-flip{grid-row:2;display:flex;align-items:center;justify-content:center;gap:.4rem;min-height:2.75rem;border:0;border-top:1px solid var(--line);background:transparent;color:#19399d;width:100%;padding:.44rem .55rem;font-size:.82rem;font-weight:760;line-height:1.24}
+.card-flip:hover{background:#eef1fc}
+.card-flip:focus-visible{outline-offset:-4px}
+.card-flip-icon{font-size:1.18rem;line-height:1}
 .profile-image{aspect-ratio:4/3;background:radial-gradient(circle at 65% 25%,#365894,#172b53);display:grid;place-items:center;overflow:hidden}
 .profile-image img,.gallery-tile img{width:100%;height:100%;object-fit:cover;object-position:center 36%}
 .initials{font:italic 500 clamp(1.9rem,6vw,3.7rem)/1 var(--display);color:#ffe6ae}

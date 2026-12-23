@@ -99,15 +99,65 @@ function portrait(profile, descriptive = false) {
 }
 
 const list = document.createDocumentFragment();
-const rows = profiles.map(profile => {
+const rows = profiles.map((profile, index) => {
   const card = element("article", "class-card");
+  const faces = element("div", "card-faces");
+  const front = element("div", "card-front");
+  const back = element("div", "card-back");
+  back.id = "class-card-back-" + index;
+  back.setAttribute("aria-hidden", "true");
+  back.inert = true;
   const imageWrap = element("div", "profile-image");
   if (profile.photoURL) imageWrap.append(portrait(profile));
-  else imageWrap.append(element("span", "initials", initials(profile.name)));
+  else {
+    const monogram = element("span", "initials", initials(profile.name));
+    monogram.setAttribute("aria-hidden", "true");
+    imageWrap.append(monogram);
+  }
   const info = element("div", "profile-info");
   info.append(element("h3", "", profile.name));
-  if (profile.hobbies && profile.hobbies !== "Coming soon") info.append(element("p", "", profile.hobbies));
-  card.append(imageWrap, info);
+  front.append(imageWrap, info);
+  back.append(element("p", "card-back-label", "PARAGONS CLASS BOOK"), element("h3", "", profile.name));
+  if (profile.hobbies && profile.hobbies !== "Coming soon") {
+    back.append(element("p", "profile-hobbies-label", "Hobbies"), element("p", "profile-hobbies", profile.hobbies));
+  } else {
+    back.append(element("p", "profile-hobbies", "No hobbies are listed on this card."));
+    const portal = element("a", "card-portal", "Manage your profile");
+    portal.href = "https://paragonsbss-members-preview.vercel.app/";
+    back.append(portal);
+  }
+  const flip = element("button", "card-flip");
+  const icon = element("span", "card-flip-icon", "↻");
+  icon.setAttribute("aria-hidden", "true");
+  const label = element("span", "", "Flip card");
+  flip.type = "button";
+  flip.setAttribute("aria-controls", back.id);
+  flip.setAttribute("aria-expanded", "false");
+  flip.setAttribute("aria-label", "Flip card: " + profile.name);
+  flip.append(icon, label);
+  let flipped = false;
+  function toggleCard() {
+    flipped = !flipped;
+    if (!flipped && back.contains(document.activeElement)) flip.focus();
+    card.classList.add("has-flipped");
+    card.classList.toggle("is-flipped", flipped);
+    front.setAttribute("aria-hidden", String(flipped));
+    front.inert = flipped;
+    back.setAttribute("aria-hidden", String(!flipped));
+    back.inert = !flipped;
+    flip.setAttribute("aria-expanded", String(flipped));
+    label.textContent = flipped ? "Show front" : "Flip card";
+    flip.setAttribute("aria-label", label.textContent + ": " + profile.name);
+  }
+  flip.addEventListener("click", toggleCard);
+  card.addEventListener("click", event => {
+    // Use a native button for keyboard or assistive tech; a tap anywhere
+    // else on the card has the same effect. Preserve real links.
+    if (event.target instanceof Element && event.target.closest("button, a")) return;
+    toggleCard();
+  });
+  faces.append(front, back);
+  card.append(flip, faces);
   list.append(card);
   return {card, name: profile.name.toLocaleLowerCase()};
 });
