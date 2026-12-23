@@ -31,6 +31,8 @@ test('the accessible flip keeps front and back separate and does not use HTML in
     tagName, children:[], attributes:{}, events:{}, hidden:false,
     append(...children){this.children.push(...children)},
     setAttribute(name,val){this.attributes[name]=val},
+    removeAttribute(name){delete this.attributes[name]},
+    contains(target){return this===target || this.children.some(child=>child.contains(target))},
     addEventListener(type,listener){this.events[type]=listener},
     set innerHTML(code){assert.fail('Attempted HTML injection: '+code)}
   })};
@@ -38,7 +40,8 @@ test('the accessible flip keeps front and back separate and does not use HTML in
     const fakeName='<img src=x onerror=alert(1)>', fakeHobbies='<b>Music</b>';
     const row={display_name:fakeName,hobbies:fakeHobbies,public_x_handle:'class_2023',email:'private@example.com',whatsapp_number:'+256700000000'};
     const card=createMemberCard(row,'javascript:alert(1)');
-    const [rail,front,back]=card.children;
+    const [rail,stage]=card.children;
+    const [front,back]=stage.children;
     const flip=rail.children[1];
     assert.equal(card.tagName,'article');
     assert.equal(front.children[1].textContent,fakeName);
@@ -56,13 +59,28 @@ test('the accessible flip keeps front and back separate and does not use HTML in
     assert.equal(front.hidden,true);
     assert.equal(back.hidden,false);
     assert.equal(flip.attributes['aria-expanded'],'true');
-    assert.equal(flip.textContent,'Show front');
+    assert.equal(flip.textContent,'Flip to front');
+    assert.equal(front.attributes['aria-hidden'],'true');
+    assert.equal(back.attributes['aria-hidden'],undefined);
+    assert.equal(link.attributes.tabindex,undefined);
+    // Direct taps on links or a nested part of the link must not flip.
+    card.events.click({target:{closest:()=>link}});
+    assert.equal(flip.attributes['aria-expanded'],'true');
     flip.events.click();
     assert.equal(front.hidden,false);
     assert.equal(back.hidden,true);
+    assert.equal(link.attributes.tabindex,'-1');
+    // Simulate a click (including synthesized phone taps) on either face.
+    card.events.click({target:front.children[1],button:0});
+    assert.equal(back.hidden,false);
+    assert.equal(flip.textContent,'Flip to front');
+    card.events.click({target:back.children[2],button:0});
+    assert.equal(back.hidden,true);
+    card.events.click({target:front,button:2});
+    assert.equal(back.hidden,true);
     const other=createMemberCard(row,'https://media.example.com/avatar.png');
-    assert.notEqual(other.children[2].id,back.id);
-    assert.equal(other.children[1].children[0].children[0].src,'https://media.example.com/avatar.png');
+    assert.notEqual(other.children[1].children[1].id,back.id);
+    assert.equal(other.children[1].children[0].children[0].children[0].src,'https://media.example.com/avatar.png');
     assert.doesNotMatch(JSON.stringify(card),/private@example\.com|256700000000/);
   } finally {
     if(original === undefined) delete globalThis.document;

@@ -122,6 +122,25 @@ test('only an email-confirmed owner may explicitly publish new public contact de
     await who('anon');
     assert.equal((await SQL("select user_id from public.member_profiles where user_id=$1",[b])).rows.length,0);
     assert.equal((await SQL("select name from storage.objects where name=$1",[b+'/avatar'])).rows.length,0);
+    // New policy enforces all three links, preserves old rows and allows withdrawal.
+    await db.exec('reset role;');
+    await apply('202612230002_required_public_contacts.sql');
+    await who('anon');
+    assert.equal((await SQL("select display_name from public.member_profiles where user_id=$1",[d])).rows[0].display_name,'New member');
+    await who('authenticated', d);
+    await assert.rejects(SQL("update public.member_profiles set display_name='Still incomplete' where user_id=$1",[d]));
+    await who('authenticated', a, true);
+    await assert.rejects(SQL("update public.member_profiles set hobbies='new hobbies' where user_id=$1",[a]));
+    await who('authenticated', b);
+    await assert.rejects(SQL("update public.member_profiles set published=true,public_consent=true,public_x_handle='required_x',public_instagram_handle='required.ig' where user_id=$1",[b]));
+    await SQL("update public.member_profiles set published=true,public_consent=true,public_x_handle='required_x',public_instagram_handle='required.ig',public_whatsapp_number='+12025550123' where user_id=$1",[b]);
+    await who('anon');
+    assert.equal((await SQL("select public_whatsapp_number from public.member_profiles where user_id=$1",[b])).rows[0].public_whatsapp_number,'+12025550123');
+    await who('authenticated',b);
+    await SQL("update public.member_profiles set published=false,public_consent=false,public_x_handle=null,public_instagram_handle=null,public_whatsapp_number=null where user_id=$1",[b]);
+    await who('anon');
+    assert.equal((await SQL("select user_id from public.member_profiles where user_id=$1",[b])).rows.length,0);
+
   } finally {
     await db.close();
   }

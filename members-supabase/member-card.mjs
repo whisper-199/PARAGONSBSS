@@ -50,13 +50,14 @@ export function createMemberCard(row, imageUrl) {
 
   const header = node('div','member-card-rail');
   const eyebrow = node('span','member-card-kicker','PARAGONSBSS');
-  const toggle = node('button','member-card-toggle','Show details');
+  const toggle = node('button','member-card-toggle','Flip to details');
   toggle.type = 'button';
   toggle.setAttribute('aria-controls',id);
   toggle.setAttribute('aria-expanded','false');
-  toggle.setAttribute('aria-label','Show details for '+displayName);
+  toggle.setAttribute('aria-label','Flip to details for '+displayName);
   header.append(eyebrow,toggle);
 
+  const stage = node('div','member-card-stage');
   const front = node('div','member-card-face member-card-front');
   const initials = displayName.split(/\s+/u).slice(0,2).map(part=>Array.from(part)[0]).join('').toUpperCase();
   const avatar = node('span','member-card-avatar',initials);
@@ -74,11 +75,14 @@ export function createMemberCard(row, imageUrl) {
     img.src = src;
     avatar.append(img);
   }
-  front.append(avatar,node('h3','member-card-name',displayName));
+  front.append(avatar,node('h3','member-card-name',displayName),node('p','member-card-flip-hint','Tap the card for hobbies and social links.'));
 
   const back = node('div','member-card-face member-card-back');
   back.id = id;
   back.hidden = true;
+  back.setAttribute('aria-hidden','true');
+  back.setAttribute('inert','');
+  const socialButtons = [];
   back.append(node('h3','member-card-name',displayName),node('h4','member-card-section','Hobbies'),
     node('p','member-card-hobbies',hobbies || 'No hobbies listed.'));
   back.append(node('h4','member-card-section','Social & contact'));
@@ -90,6 +94,8 @@ export function createMemberCard(row, imageUrl) {
       anchor.target = '_blank';
       anchor.rel = 'noopener noreferrer';
       anchor.referrerPolicy = 'no-referrer';
+      anchor.setAttribute('tabindex','-1');
+      socialButtons.push(anchor);
       const arrow = node('span','member-card-arrow','↗');
       arrow.setAttribute('aria-hidden','true');
       anchor.append(node('strong','member-card-platform',platform),node('span','member-card-handle',text),arrow);
@@ -101,14 +107,75 @@ export function createMemberCard(row, imageUrl) {
     back.append(node('p','member-card-hobbies','No public contact details.'));
   }
 
-  toggle.addEventListener('click',()=>{
-    const opening = back.hidden;
-    back.hidden = !opening;
-    front.hidden = opening;
-    toggle.textContent = opening ? 'Show front' : 'Show details';
-    toggle.setAttribute('aria-expanded',String(opening));
-    toggle.setAttribute('aria-label',(opening ? 'Show front of ' : 'Show details for ')+displayName);
+  let showingBack = false;
+  let stopTurn;
+  function setVisible(face,visible) {
+    face.hidden = !visible;
+    if (visible) {
+      face.removeAttribute('aria-hidden');
+      face.removeAttribute('inert');
+    } else {
+      face.setAttribute('aria-hidden','true');
+      face.setAttribute('inert','');
+    }
+  }
+  function turn() {
+    stopTurn?.();
+    const outgoing = showingBack ? back : front;
+    const incoming = showingBack ? front : back;
+    showingBack = !showingBack;
+    if (outgoing.contains(document.activeElement)) toggle.focus({preventScroll:true});
+    setVisible(outgoing,false);
+    setVisible(incoming,true);
+    for (const anchor of socialButtons) {
+      if (showingBack) anchor.removeAttribute('tabindex');
+      else anchor.setAttribute('tabindex','-1');
+    }
+    toggle.textContent = showingBack ? 'Flip to front' : 'Flip to details';
+    toggle.setAttribute('aria-expanded',String(showingBack));
+    toggle.setAttribute('aria-label',(showingBack ? 'Flip to front of ' : 'Flip to details for ')+displayName);
+
+    // Functionality needs only hidden and the click event. Enhance with two
+    // half-turns when transitions are supported and the visitor allows motion.
+    if (!globalThis.matchMedia?.('(prefers-reduced-motion: no-preference)').matches ||
+        !globalThis.CSS?.supports?.('transform','rotateY(90deg)') ||
+        typeof incoming.animate !== 'function' || typeof outgoing.animate !== 'function') return;
+    const direction = showingBack ? 1 : -1;
+    let exit,entry,timer;
+    const finish = () => {
+      if (stopTurn !== finish) return;
+      stopTurn = undefined;
+      clearTimeout(timer);
+      outgoing.hidden = true;
+      outgoing.classList.remove('member-card-turning-away');
+      stage.removeAttribute('data-turning');
+      exit?.cancel();
+      entry?.cancel();
+    };
+    stopTurn = finish;
+    try {
+      outgoing.classList.add('member-card-turning-away');
+      stage.setAttribute('data-turning','true');
+      outgoing.hidden = false; // Visual only: already inert and aria-hidden.
+      exit = outgoing.animate([{transform:'rotateY(0deg)'},{transform:`rotateY(${-90*direction}deg)`}],
+        {duration:130,easing:'ease-in',fill:'both'});
+      entry = incoming.animate([{transform:`rotateY(${90*direction}deg)`},{transform:'rotateY(0deg)'}],
+        {duration:140,delay:130,easing:'ease-out',fill:'both'});
+      timer = setTimeout(finish,360); // A suspended or cancelled animation must not strand a face.
+      Promise.all([exit.finished,entry.finished]).then(finish,finish);
+    } catch {
+      finish();
+    }
+  }
+  toggle.addEventListener('click',turn);
+  card.addEventListener('click',event=>{
+    if (event.defaultPrevented || (event.button != null && event.button !== 0) ||
+        event.target?.closest?.('a,button,input,textarea,select,summary,[contenteditable],[role="button"],[role="link"]')) return;
+    const selection = globalThis.getSelection?.();
+    if (selection && !selection.isCollapsed && card.contains(selection.anchorNode)) return;
+    turn();
   });
-  card.append(header,front,back);
+  stage.append(front,back);
+  card.append(header,stage);
   return card;
 }

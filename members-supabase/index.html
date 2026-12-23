@@ -55,19 +55,11 @@
             <label>Email<input name="email" type="email" autocomplete="username" required></label>
             <label>Password <small>At least 12 characters</small><input name="password" type="password" autocomplete="new-password" minlength="12" required></label>
           </div>
-          <details class="contact-details">
-            <summary>Add social details <span>Optional</span></summary>
-            <p>Only you can see these. Verify your email, then tap Save social details. If you close this page, you can add them after signing in.</p>
-            <div class="fields">
-              <label>X / Twitter handle<input name="x_handle" type="text" maxlength="16" placeholder="@yourname" autocapitalize="none" spellcheck="false"></label>
-              <label>Instagram handle<input name="instagram_handle" type="text" maxlength="31" placeholder="@yourname" autocapitalize="none" spellcheck="false"></label>
-              <label>WhatsApp <small>Include the country code</small><input name="whatsapp_number" type="tel" inputmode="tel" maxlength="28" placeholder="+256…" autocomplete="tel"></label>
-            </div>
-          </details>
+          <p class="quiet-note">Step 2: after email verification, add your X, Instagram and WhatsApp contact links to publish your profile. Anyone can see a published card. Your sign-in email stays private.</p>
           <div class="actions"><button>Create account</button><button type="button" id="open-signup-code" class="secondary">Enter a signup code</button></div>
         </form>
         <form id="login" class="panel" hidden>
-          <p class="eyebrow">WELCOME BACK</p><h2>Member sign-in</h2><p>Sign in to manage your profile and private contact details.</p>
+          <p class="eyebrow">WELCOME BACK</p><h2>Member sign-in</h2><p>Sign in to manage your public member card.</p>
           <div class="fields">
             <label>Email<input name="email" type="email" autocomplete="username" required></label>
             <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
@@ -84,34 +76,27 @@
             <label>Hobbies<textarea name="hobbies" maxlength="300" rows="3"></textarea></label>
             <label>Replace photo <small>JPEG, PNG or WebP, up to 1 MB</small><input name="photo" type="file" accept="image/jpeg,image/png,image/webp"></label>
           </div>
-          <details class="contact-details">
-            <summary>Public contact links <span>Optional</span></summary>
-            <p>Add only details you want anyone to see. Your sign-in email and private social details are never copied here.</p>
+          <fieldset class="contact-details">
+            <legend>Public contact links · required</legend>
+            <p>All three links will be displayed on the back of your card. Enter your own details only. Anyone may view them; your sign-in email stays private.</p>
             <div class="fields">
-              <label>X / Twitter handle<input name="public_x_handle" type="text" maxlength="16" placeholder="@yourname" autocapitalize="none" spellcheck="false"></label>
-              <label>Instagram handle<input name="public_instagram_handle" type="text" maxlength="31" placeholder="@yourname" autocapitalize="none" spellcheck="false"></label>
-              <label>WhatsApp <small>Your full number will be visible to visitors.</small><input name="public_whatsapp_number" type="tel" inputmode="tel" maxlength="28" placeholder="+256…"></label>
+              <label>X / Twitter handle<input name="public_x_handle" type="text" maxlength="16" placeholder="@yourname" autocapitalize="none" spellcheck="false" required></label>
+              <label>Instagram handle<input name="public_instagram_handle" type="text" maxlength="31" placeholder="@yourname" autocapitalize="none" spellcheck="false" required></label>
+              <label>WhatsApp <small>Use + and country code. Your full number will be public.</small><input name="public_whatsapp_number" type="tel" inputmode="tel" maxlength="28" placeholder="+256…" required></label>
             </div>
-          </details>
+          </fieldset>
           <p id="profile-visibility" class="quiet-note">No profile saved yet.</p>
-          <p id="profile-sharing" class="quiet-note">Save &amp; publish puts your name, photo, hobbies, and the public links you enter on a card anyone can see. Save privately hides your card and clears its public links.</p>
+          <p id="profile-sharing" class="quiet-note">By selecting Save &amp; publish, you agree to display your name, photo, hobbies and all three contact links publicly.</p>
           <div class="actions">
             <button type="button" id="save-public" aria-describedby="profile-sharing">Save &amp; publish</button>
-            <button type="button" id="save-private" class="secondary">Save privately</button>
-            <button id="hide-card" type="button" class="secondary" hidden>Hide public card</button>
             <button id="out" type="button" class="secondary">Sign out</button>
           </div>
         </form>
-        <form id="contacts" class="panel" hidden>
-          <p class="eyebrow">ONLY YOU CAN SEE THIS</p><h2>Social details</h2><p>All fields are optional. These details never appear on public profile cards.</p>
-          <div class="fields">
-            <label>X / Twitter handle<input name="x_handle" type="text" maxlength="16" placeholder="@yourname" autocapitalize="none" spellcheck="false"></label>
-            <label>Instagram handle<input name="instagram_handle" type="text" maxlength="31" placeholder="@yourname" autocapitalize="none" spellcheck="false"></label>
-            <label>WhatsApp <small>Include the country code</small><input name="whatsapp_number" type="tel" inputmode="tel" maxlength="28" placeholder="+256…" autocomplete="tel"></label>
-          </div>
-          <div class="actions"><button>Save social details</button></div>
-          <p class="quiet-note">To remove a detail, clear the field and save.</p>
-        </form>
+        <section class="panel" id="privacy-controls" hidden>
+          <p class="eyebrow">ACCOUNT PRIVACY</p><h2>Manage your visibility</h2>
+          <p>Remove your card from the public directory if you no longer want to share it.</p>
+          <div class="actions"><button id="hide-card" type="button" class="secondary" hidden>Unpublish card</button><button id="remove-legacy-contacts" type="button" class="secondary" hidden>Delete previously saved private contacts</button></div>
+        </section>
         <form id="password" class="panel" hidden>
           <p class="eyebrow">ACCOUNT SECURITY</p><h2>Set or update your password</h2>
           <label>New password <small>At least 12 characters</small><input type="password" name="next" autocomplete="new-password" minlength="12" required></label>
@@ -122,7 +107,7 @@
 
     <section class="directory" aria-labelledby="directory-title">
       <p class="eyebrow">IN THE COMMUNITY</p><h2 id="directory-title">Public member profiles</h2>
-      <p>Members publish their own cards. Email verification doesn’t confirm class membership. Tap Show details to see hobbies and any shared contact links.</p>
+      <p>Members publish their own cards. Email verification doesn’t confirm class membership. Tap a card to flip it and see hobbies and contact links.</p>
       <div id="cards" class="cards"></div>
     </section>
   </main>

@@ -45,3 +45,6 @@ button:hover,.button:hover{background:var(--deep-blue)}button.secondary{backgrou
 .footer{background:#101d2e;color:#e1e9f5;margin-top:1rem}.footer-inner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.45rem 1rem;min-height:4rem;padding:.68rem 0}.footer-inner strong{font-size:.87rem;letter-spacing:.09em;color:#ffe3a7}.footer a{display:inline-flex;gap:.42rem;align-items:center;min-height:2.75rem;text-underline-offset:.16rem}.footer a:focus-visible{outline-color:var(--gold)}
 @media (min-width:40rem){.account-grid,.fields.split{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}.hero-art{display:block}.hero{min-height:19rem}}
 @media (max-width:24rem){.shell{width:calc(100% - 1.25rem)}.masthead-inner{padding-block:.55rem}.masthead-inner nav{margin-left:-.25rem}.actions{gap:.42rem}button,.button{padding-inline:.72rem}}
+
+fieldset.contact-details{min-width:0;margin:0;border:1px solid var(--line,#ddd8cf);padding:1rem;border-radius:12px}
+fieldset.contact-details legend{font-weight:750;padding:0 .35rem}

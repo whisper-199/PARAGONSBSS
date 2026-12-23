@@ -27,3 +27,11 @@ test('signup social draft only prefills a verified matching account, not reset o
   assert.equal(signupSocialDraft(draft,{email:'member@example.test'},'recovery'),null);
   assert.equal(signupSocialDraft(null,{email:'member@example.test'},'email'),null);
 });
+
+
+test('publish requires all three intentional public contacts', async()=>{
+  const {requirePublicSocialDetails}=await import('./member-model.mjs');
+  const full={x_handle:'@public_x',instagram_handle:'@public.ig',whatsapp_number:'+1 202 555 0123'};
+  assert.deepEqual(requirePublicSocialDetails(full), {x_handle:'public_x',instagram_handle:'public.ig',whatsapp_number:'+12025550123'});
+  for(const key of Object.keys(full)) assert.throws(()=>requirePublicSocialDetails({...full,[key]:'   '}),/all three/);
+});

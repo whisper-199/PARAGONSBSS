@@ -38,3 +38,7 @@ The public Directory and Gallery links point to the separate, read-only PARAGONS
 Apply `202612230001_member_public_card.sql` before deploying this frontend. **Save & publish** lists the card immediately and does not require manual approval. The front shows the member’s display name and avatar. The flip side shows hobbies and optional X, Instagram and WhatsApp links that the member deliberately enters in the public form. The account email and separate private social details are never copied to the card.
 
 **Save privately** and **Hide public card** take the member out of the public list and clear the public contact links, without deleting their profile or private contact details. The existing static directory is separate and unchanged. Use synthetic profiles for deployment verification. Email verification is not a claim of school affiliation.
+
+### Required public contact details
+
+Apply `202612230002_required_public_contacts.sql` before releasing this form. A verified member must enter their own X handle, Instagram handle and international WhatsApp number to publish. There is only one profile save action: **Save & publish**. New and updated public cards require all three values at database level. Existing records are not altered or retroactively published. Unpublish remains available in account privacy, and previously stored private contacts can be deleted but are never copied into public fields.

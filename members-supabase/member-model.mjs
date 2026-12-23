@@ -33,3 +33,11 @@ export function cleanSocialDetails(values) {
 export function signupSocialDraft(draft, user, type) {
   return type==='email' && draft?.email && user?.email && draft.email.toLowerCase()===user.email.toLowerCase() ? draft.details : null;
 }
+
+
+export function requirePublicSocialDetails(values) {
+  const result = cleanSocialDetails(values);
+  if (!result.x_handle || !result.instagram_handle || !result.whatsapp_number)
+    throw Error('Enter all three public contact links: X, Instagram and WhatsApp.');
+  return result;
+}
